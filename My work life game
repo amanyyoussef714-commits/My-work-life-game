@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Strawberry Jam 5kg — QC, HACCP & Root Cause Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Alex+Brush&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-black: #07060c;
+    --surface: #120e1d;
+    --surface-2: #191328;
+    --text: #f8fafc;
+    --muted: #b8adc9;
+    --purple: #9333ea;
+    --purple-bright: #c084fc;
+    --pink: #ec4899;
+    --pink-soft: #f472b6;
+    --ok: #10b981;
+    --bad: #ef4444;
+    --border: rgba(192, 132, 252, 0.24);
+  }
+  * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 15% 10%, rgba(147, 51, 234, 0.16), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.12), transparent 42%),
+                var(--bg-black);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle moving elements */
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-7px) rotate(2deg); }
+  }
+  @keyframes pulseLine {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+  }
+  .float-anim { animation: floatSlow 4.5s ease-in-out infinite; }
+  .pulse-anim { animation: pulseLine 2.4s ease-in-out infinite; }
+
+  /* Webtoon Intro */
+  #webtoon-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at 25% 20%, #3b0764 0%, #170b2b 52%, #07050c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .intro-card {
+    position: relative;
+    max-width: 480px;
+    width: 100%;
+    padding: 36px 26px 30px;
+    border-radius: 26px;
+    background: linear-gradient(165deg, rgba(88, 28, 135, 0.52) 0%, rgba(23, 11, 43, 0.94) 65%, rgba(9, 6, 17, 0.98) 100%);
+    border: 1.5px solid rgba(244, 114, 182, 0.45);
+    box-shadow: 0 0 42px rgba(147, 51, 234, 0.35), inset 0 0 24px rgba(236, 72, 153, 0.14);
+    text-align: center;
+    direction: ltr;
+  }
+  .intro-cursive {
+    font-family: 'Great Vibes', 'Alex Brush', cursive;
+    font-size: 2.15rem;
+    line-height: 1.45;
+    color: #fbcfe8;
+    text-shadow: 0 2px 14px rgba(236, 72, 153, 0.45);
+    margin-bottom: 18px;
+  }
+  .intro-sign {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 999px;
+    background: rgba(147, 51, 234, 0.22);
+    border: 1px solid rgba(244, 114, 182, 0.4);
+    color: #fae8ff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .intro-start-btn {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(90deg, #7e22ce, #a855f7, #ec4899);
+    color: #ffffff;
+    border: 1.5px solid rgba(251, 207, 232, 0.65);
+    padding: 12px 42px;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(236, 72, 153, 0.35);
+  }
+
+  header {
+    background: rgba(10, 7, 18, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 15px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .header-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 { margin: 0; font-size: 1.2rem; color: #f5d0fe; }
+  .brand p { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    color: #f3e8ff;
+  }
+
+  nav {
+    max-width: 1220px;
+    margin: 16px auto 0;
+    padding: 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tab-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: 0.2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: linear-gradient(90deg, #7e22ce, #db2777);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  main { max-width: 1220px; margin: 16px auto 40px; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .sub-card {
+    background: var(--surface-2);
+    border: 1px solid rgba(244, 114, 182, 0.2);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+
+  .room-steps { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .step-chip {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .step-chip.current { border-color: var(--pink-soft); background: rgba(236, 72, 153, 0.18); }
+  .step-chip.done { border-color: var(--purple-bright); color: #f5d0fe; }
+  .step-chip.locked { opacity: 0.5; cursor: not-allowed; }
+
+  .avatar-stage {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .avatar-badge {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5d0fe, #c084fc);
+    color: #140924;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.78rem;
+    text-align: center;
+    border: 2.5px solid var(--pink-soft);
+    flex-shrink: 0;
+  }
+
+  .meta-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .meta-box {
+    background: #0b0814;
+    border: 1px solid rgba(192, 132, 252, 0.22);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  .meta-box strong { color: #f472b6; display: block; margin-bottom: 4px; }
+
+  .choice-btn {
+    display: block;
+    width: 100%;
+    text-align: right;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    font-size: 0.91rem;
+    line-height: 1.55;
+  }
+  .choice-btn:hover { border-color: var(--pink-soft); background: rgba(147, 51, 234, 0.16); }
+  .choice-btn.selected { border-color: var(--pink-soft); background: rgba(236, 72, 153, 0.2); }
+
+  .action-btn {
+    background: linear-gradient(90deg, #7e22ce, #db2777);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .action-btn.secondary { background: #261d3a; border: 1px solid var(--border); }
+  .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .feedback-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    display: none;
+  }
+  .feedback-box.ok { display: block; background: rgba(147, 51, 234, 0.18); border: 1px solid var(--purple-bright); color: #f5d0fe; }
+  .feedback-box.bad { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--bad); color: #fecaca; }
+
+  /* Maze */
+  .maze-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 36px);
+    gap: 4px;
+    justify-content: center;
+    margin: 14px 0;
+  }
+  .cell {
+    width: 36px; height: 36px; border-radius: 6px;
+    display: grid; place-items: center; font-size: 0.82rem; font-weight: 700;
+    background: #0b0814; border: 1px solid rgba(192,132,252,0.16);
+  }
+  .cell.wall { background: #2d2244; border-color: #4c3a73; }
+  .cell.item { background: rgba(147, 51, 234, 0.28); border-color: #c084fc; color: #f3e8ff; }
+  .cell.hazard { background: rgba(239, 68, 68, 0.22); border-color: #f87171; color: #fecaca; }
+  .cell.goal { background: rgba(236, 72, 153, 0.32); border-color: #f472b6; color: #fbcfe8; }
+  .cell.player { background: #ec4899; color: #fff; box-shadow: 0 0 12px rgba(236, 72, 153, 0.8); }
+  .dpad { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 8px; }
+  .dpad-row { display: flex; gap: 6px; }
+  .dpad button {
+    width: 46px; height: 42px; border-radius: 8px;
+    background: var(--surface-2); color: #fff; border: 1px solid var(--border);
+    font-weight: bold; cursor: pointer;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: right; vertical-align: top; }
+  th { background: rgba(24, 15, 43, 0.92); color: #f9a8d4; }
+  input, select {
+    background: #0b0814; color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 8px; font-size: 0.85rem;
+  }
+  .puzzle-item {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--surface-2); border: 1px solid var(--border); padding: 10px 12px; border-radius: 9px; margin-bottom: 8px;
+  }
+  footer {
+    text-align: center; padding: 24px 12px 34px; color: #f5d0fe; font-size: 1rem;
+    border-top: 1px solid var(--border); background: rgba(10, 7, 18, 0.9);
+  }
+</style>
+</head>
+<body>
+
+<div id="webtoon-intro">
+  <div class="intro-card">
+    <div style="position:absolute; top:14px; left:20px; color:#f472b6; opacity:0.8;">✦</div>
+    <div style="position:absolute; top:22px; right:24px; color:#c084fc; opacity:0.85; font-size:1.2rem;">✧</div>
+    <div class="intro-cursive">
+      Mixing curiosity, late-night coffee,<br>
+      and a little spark in every step.<br>
+      <span style="color:#e9d5ff;">No noise, just real craft.</span>
+    </div>
+    <div class="intro-sign">아마니 💜</div>
+    <div>
+      <button type="button" class="intro-start-btn" onclick="enterWebtoonSim()">START</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🍓 Strawberry Jam 5kg — QC, HACCP & Root Cause Simulator</h1>
+      <p>باتش: 200 جركن × 5 كجم (1000 كجم صافي) • باليتات بلاستيك HDPE فقط • Codex / NFSA / ES 129 / ISO 22000 / BRCGS</p>
+    </div>
+    <div class="stats-bar">
+      <div class="pill">الغرف المعتمدة: <strong id="statRooms">0 / 8</strong></div>
+      <div class="pill">النقاط الفنية: <strong id="statScore">0</strong></div>
+      <div class="pill">حالة الباتش: <strong id="statBatch">قيد التدقيق</strong></div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('rooms', this)">1. جولة الغرف التدقيقية (8)</button>
+  <button class="tab-btn" onclick="switchTab('maze', this)">2. متاهة المصنع (Amany)</button>
+  <button class="tab-btn" onclick="switchTab('puzzle', this)">3. بازل خط الإنتاج (صعب)</button>
+  <button class="tab-btn" onclick="switchTab('gmp', this)">4. مرور GMP كل 3 شهور</button>
+  <button class="tab-btn" onclick="switchTab('docs', this)">5. الوثائق، RCA، Fishbone و CAPA</button>
+</nav>
+
+<main>
+  <!-- TAB 1: 8 ROOMS -->
+  <section id="tab-rooms" class="panel active">
+    <div class="card">
+      <div class="room-steps" id="roomSteps"></div>
+      <div class="avatar-stage">
+        <div class="avatar-badge float-anim">Amany<br/>QC Lab Coat</div>
+        <div>
+          <h2 id="roomTitle" style="margin:0 0 6px; color:#f9a8d4;"></h2>
+          <p id="roomBrief" style="margin:0; color:#e2e8f0; font-size:0.92rem; line-height:1.55;"></p>
+        </div>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-box">
+          <strong>المرحلة والعمليات والمخاطر (Hazard)</strong>
+          <div id="roomStageHazard"></div>
+        </div>
+        <div class="meta-box">
+          <strong>الوثائق والبنود المرجعية</strong>
+          <div id="roomDocsRefs"></div>
+        </div>
+        <div class="meta-box">
+          <strong>الأشخاص والأدوار داخل الغرفة</strong>
+          <div id="roomPeople"></div>
+        </div>
+      </div>
+
+      <div id="roomScenario" style="background:#0b0814; border:1px solid var(--border); padding:14px; border-radius:10px; margin-bottom:14px; line-height:1.65;"></div>
+      <div id="roomChoices"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <button class="action-btn" id="verifyRoomBtn" onclick="verifyRoomChoice()" disabled>اعتماد القرار والاختبار</button>
+        <button class="action-btn secondary" id="nextRoomBtn" onclick="goNextRoom()" disabled>الانتقال للغرفة التالية ←</button>
+      </div>
+      <div id="roomFeedback" class="feedback-box"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MAZE -->
+  <section id="tab-maze" class="panel">
+    <div class="card">
+      <h2 style="margin-top:0; color:#f9a8d4;">متاهة المصنع والتتبع — وصول Amany لجركن المربى 5 كجم</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">
+        اجمعي الوثائق بالترتيب: <strong>(1) أمر الشغل ومواصفة R&D</strong> ← <strong>(2) تصريح التعقيم والهايجين</strong> ← <strong>(3) بريكس 60–62% وKits المعادن</strong> ← <strong>(4) اعتماد الكيمياء والتطبيقات</strong>، ثم وصلي إلى <strong>🍓 جركن 5 كجم</strong> وتجنبي <strong>⚠️</strong>.
+      </p>
+      <div style="margin-bottom:10px; color:#f5d0fe;" class="pulse-anim" id="mazeStatus">الخطوة المطلوبة الآن: (1) أمر الشغل ومواصفة R&D</div>
+      <div class="maze-grid" id="mazeGrid"></div>
+      <div class="dpad">
+        <div class="dpad-row"><button onclick="movePlayer(-1,0)">↑</button></div>
+        <div class="dpad-row">
+          <button onclick="movePlayer(0,-1)">←</button>
+          <button onclick="movePlayer(1,0)">↓</button>
+          <button onclick="movePlayer(0,1)">→</button>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:10px;">
+        <button class="action-btn secondary" onclick="resetMaze()">إعادة ضبط المتاهة</button>
+      </div>
+      <div id="mazeFeedback" class="feedback-box"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: HARD PUZZLE -->
+  <section id="tab-puzzle" class="panel">
+    <div class="card">
+      <h2 style="margin-top:0; color:#f9a8d4;">بازل خط الإنتاج الصعب — ترتيب العمليات، استبعاد الفخاخ، وتحديد CCP / OPRP / PRP</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">
+        اختاري الترتيب الصحيح من <strong>1 إلى 7</strong> (أو <strong>استبعاد / فخ</strong> للبطاقات المخالفة) وحددي التصنيف الرقابي الصحيح لكل خطوة.
+      </p>
+      <div id="puzzleList"></div>
+      <button class="action-btn" onclick="checkPuzzle()">فحص وتقييم البازل</button>
+      <div id="puzzleFeedback" class="feedback-box"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: QUARTERLY GMP AUDIT -->
+  <section id="tab-gmp" class="panel">
+    <div class="card">
+      <h2 style="margin-top:0; color:#f9a8d4;">نموذج المرور والتدقيق الفعلي لـ GMP (كل 3 شهور — فريق سلامة الغذاء)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>محور التدقيق الربعي (GMP)</th>
+            <th>المرجع الرقابي</th>
+            <th>التقييم (0 - 2)</th>
+            <th>ملاحظات الفريق / CAPA</th>
+          </tr>
+        </thead>
+        <tbody id="gmpBody"></tbody>
+      </table>
+      <div style="margin-top:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <button class="action-btn" onclick="calcGmpAudit()">حساب نسبة الامتثال والتصنيف الربعي</button>
+        <div id="gmpSummary" class="pill" style="font-size:0.95rem;">نسبة الامتثال: —</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: DOCS, RCA, FISHBONE, CAPA & QUIZ -->
+  <section id="tab-docs" class="panel">
+    <div class="card">
+      <h2 style="margin-top:0; color:#f9a8d4;">تحليل الجذور (RCA)، مخطط عظمة السمكة (Fishbone)، ومتى نعمل CAPA؟</h2>
+      <div class="grid-3">
+        <div class="sub-card">
+          <h3 style="margin:0 0 8px; color:#f472b6;">1. Root Cause Analysis (RCA)</h3>
+          <p style="margin:0; font-size:0.87rem; line-height:1.65; color:#e2e8f0;">
+            تحديد السبب الجذري الأساسي وراء الانحراف أو عدم المطابقة بالاعتماد على الحقائق والبيانات ومنهجية <strong>5 Whys</strong>، بحيث يؤدي معالجته إلى منع التكرار فعلياً وليس مجرد إخفاء العرض الظاهري.
+          </p>
+        </div>
+        <div class="sub-card">
+          <h3 style="margin:0 0 8px; color:#c084fc;">2. Fishbone (Ishikawa Diagram)</h3>
+          <p style="margin:0; font-size:0.87rem; line-height:1.65; color:#e2e8f0;">
+            تصنيف الأسباب المحتملة للمشكلة على فروع عظمة السمكة: <strong>الأفراد (Man)</strong>، <strong>الأساليب/الإجراءات (Method)</strong>، <strong>الماكينات (Machine)</strong>، <strong>الخامات (Material)</strong>، <strong>القياس (Measurement)</strong>، و<strong>البيئة (Environment)</strong>.
+          </p>
+        </div>
+        <div class="sub-card">
+          <h3 style="margin:0 0 8px; color:#f9a8d4;">3. إمتى نعمل CAPA؟</h3>
+          <p style="margin:0; font-size:0.87rem; line-height:1.65; color:#e2e8f0;">
+            <strong>الإجراء التصحيحي (Corrective):</strong> عند حدوث عدم مطابقة فعلية أو انحراف حد حرج أو شكوى عميل (بعد الاحتواء الفوري) لمنع التكرار.<br/>
+            <strong>الإجراء الوقائي (Preventive):</strong> عند رصد اتجاه/مؤشر خطر محتمل أو تعديل عملية/معدة/مورد لمنع المشكلة قبل وقوعها.
+          </p>
+        </div>
+      </div>
+
+      <div class="sub-card" style="margin-top:10px;">
+        <h3 style="margin:0 0 8px; color:#f5d0fe;">اختبار صعب على RCA و Fishbone و CAPA (بدون تلميحات لونية)</h3>
+        <div id="rcaQuizScenario" style="background:#0b0814; border:1px solid var(--border); padding:12px; border-radius:9px; margin-bottom:10px; font-size:0.9rem; line-height:1.6;"></div>
+        <div id="rcaQuizChoices"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
+          <button class="action-btn" onclick="verifyRcaQuiz()">تحقق من الإجابة</button>
+          <button class="action-btn secondary" onclick="nextRcaQuestion()">السؤال التالي ←</button>
+        </div>
+        <div id="rcaQuizFeedback" class="feedback-box"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; color:#f9a8d4;">نموذج (2) جودة — رقابة جودة إنتاج المربى (وش وضهر • باتش 200 جركن)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>المرحلة / النقطة</th>
+            <th>المعيار / الحد الحرج</th>
+            <th>القراءة الفعلية</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>أمر الشغل (نموذج 92) والباليتات</td>
+            <td>باتش 200 جركن (1000 كجم) • باليتات بلاستيك HDPE فقط</td>
+            <td><input value="200 جركن / باليت HDPE سليم" /></td>
+            <td><select><option>مطابق</option><option>غير مطابق</option></select></td>
+          </tr>
+          <tr>
+            <td>CCP 1: المواد الكيميائية والقرار الوزاري</td>
+            <td>مطابقة النسب والأكواد K(1)..K(5) للقرار الوزاري 204/2015 وملحق 756/2015</td>
+            <td><input value="مطابق للأكواد والكميات" /></td>
+            <td><select><option>مطابق</option><option>غير مطابق</option></select></td>
+          </tr>
+          <tr>
+            <td>CCP 2: ضبط التركيز بالتانك (Brix)</td>
+            <td>60% – 62% Total Soluble Solids (AOAC 932.12) قبل بدء التعبئة</td>
+            <td><input value="61.2%" /></td>
+            <td><select><option>مطابق</option><option>غير مطابق</option></select></td>
+          </tr>
+          <tr>
+            <td>CCP 3: كاشف المعادن (Form 109)</td>
+            <td>اختبار بأقلام Fe / Non-Fe / Stainless Steel في بداية وكل ساعة ونهاية الوردية</td>
+            <td><input value="Fe / NF / SS مكتشف بدقة" /></td>
+            <td><select><option>مطابق</option><option>غير مطابق</option></select></td>
+          </tr>
+          <tr>
+            <td>OPRP 3 & 4: الكلور والتعبئة الساخنة</td>
+            <td>الكلور &lt; 250 ppm • حرارة التعبئة الساخنة 80°C – 85°C</td>
+            <td><input value="180 ppm / 84°C" /></td>
+            <td><select><option>مطابق</option><option>غير مطابق</option></select></td>
+          </tr>
+          <tr>
+            <td>الليبل، التاريخ، ووزن 10 عبوات عشوائية</td>
+            <td>استبعاد الليبل المقلوب أو التاريخ الباهت • وزن 5.00 كجم ± تفاوت مسموح</td>
+            <td><input value="0 عيوب بعد الاستبعاد / متوسط 5.01 كجم" /></td>
+            <td><select><option>مطابق</option><option>غير مطابق</option></select></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Created by 아마니 💜
+</footer>
+
+<script>
+function enterWebtoonSim() {
+  const intro = document.getElementById('webtoon-intro');
+  if (intro) {
+    intro.style.transition = 'opacity 0.4s ease';
+    intro.style.opacity = '0';
+    setTimeout(() => intro.remove(), 400);
+  }
+}
+
+const roomsData = [
+  {
+    title: "1. مكتب الإنتاج والمخازن — أمر الشغل (نموذج 92) والباليتات",
+    brief: "مراجعة مسودة أمر الشغل لصرف خامات باتش 200 جركن × 5 كجم (1000 كجم) وفحص الباليتات قبل التداول.",
+    stageHazard: "المرحلة: تخطيط وصرف الخامات والتداول. الخطر: تلوث ميكروبي/فيزيائي أو إيواء آفات بسبب باليتات خشبية، وفقدان التتبع عند غياب رقم اللوط.",
+    docsRefs: "أمر الشغل (نموذج 92) • بطاقات الصرف واللوط • اشتراطات PRP والباليتات البلاستيك HDPE.",
+    people: "أمين المخزن (صرف الخامات)، مخطط الإنتاج (أمر الشغل)، مهندسة QC (مراجعة التتبع والباليتات).",
+    scenario: "وصل أمر الشغل لباتش 200 جركن مربى فراولة (5 كجم للجركن = 1000 كجم). أثناء الفحص في المخزن وجدتِ باليتات خشبية قديمة بجوار باليتات بلاستيك HDPE جديدة، وبعض الخامات بدون رقم لوط واضح على بطاقة الصرف.",
+    choices: [
+      { text: "اعتماد أمر الشغل فوراً وتوزيع الباتش على الباليتات الخشبية بعد مسحها بقطعة قماش جافة لتوفير الوقت.", ok: false, reason: "الباليتات الخشبية ممنوعة تماماً لارتفاع خطر الرطوبة والتلوث الميكروبي والفيزيائي وتسهيل إيواء الآفات، كما لا يُعتد بصرف خامات بدون تتبع واضح للوط." },
+      { text: "رفض استخدام الباليتات الخشبية بالكامل والاكتفاء بباليتات بلاستيك HDPE سليمة ونظيفة، واشتراط استكمال أرقام اللوط والأذون في أمر الشغل قبل الصرف.", ok: true, reason: "قرار صحيح: منع الباليتات الخشبية واعتماد باليتات بلاستيك HDPE وتوثيق اللوط والأذون يحقق شروط التتبع و GMP منذ بداية التشغيل." },
+      { text: "تخفيض كمية الباتش إلى 150 جركن لتقليل عدد الباليتات دون الرجوع لأمر الشغل أو مواصفة الإنتاج.", ok: false, reason: "تعديل حجم الباتش أو الكميات دون مرجعية أمر الشغل والمواصفة المعتمدة يخل بحسابات التصافي والرقابة." }
+    ]
+  },
+  {
+    title: "2. معمل البحث والتطوير (R&D) — مواصفة المنتج الجديد",
+    brief: "استلام المواصفة الفنية لخط مربى الفراولة 5 كجم ونسب الإضافات والحدود الكيميائية.",
+    stageHazard: "المرحلة: اعتماد الوصفة والمعايير. الخطر: انحراف القوام أو الحموضة أو التركيز نتيجة تطبيق وصفة غير محدثة أو خلط غير منضبط للأكواد.",
+    docsRefs: "بطاقة مواصفة المنتج الجديد • جدول الأصناف والأكواد الفرعية K(1)..K(5) • م.ق.م ES 129.",
+    people: "مهندس R&D (إعداد وتحديث المواصفة)، منسق QA (ضبط الوثائق)، مهندسة QC (مطابقة حدود الرقابة).",
+    scenario: "في معمل R&D، سلمكِ مهندس التطوير مواصفة المنتج الجديد المرجعية (البريكس 60–62%، pH 2.90–3.40، التسخين والطبخ ضمن المدى المحدد، والتعبئة الساخنة) مع جدول الأكواد الفرعية للخلطة.",
+    choices: [
+      { text: "اعتماد المواصفة بعد مطابقة حدود التركيز (60–62%) والحموضة (2.90–3.40) وتسلسل الإضافات ودرجات الحرارة وفق المرجع المعتمد.", ok: true, reason: "صحيح: التحقق من توافق التركيز، الـ pH، وتسلسل الإضافات مع المرجع المعتمد هو الأساس لضبط القوام والثبات." },
+      { text: "رفع البريكس إلى 70% في جميع التشغيلات دون تعديل الوصفة أو الرجوع لـ R&D لتحسين اللون ظاهرياً.", ok: false, reason: "أي تعديل في تركيبة أو تركيز المنتج يجب أن يستند لمواصفة معتمدة ومراجعة فنية وليس اجتهاداً فردياً أثناء التشغيل." },
+      { text: "تجاهل مواصفة R&D والاكتفاء بتقدير القوام بالنظر داخل التانك أثناء الغليان.", ok: false, reason: "الاعتماد على التقدير البصري فقط دون قياس معياري للبـريكس والـ pH يعرض الباتش لعدم المطابقة." }
+    ]
+  },
+  {
+    title: "3. وحدة التعقيم وستائر الهواء — نموذج (123) جودة",
+    brief: "التحقق من جاهزية محطة الدخول والتعقيم قبل بدء وردية التصنيع.",
+    stageHazard: "المرحلة: التحكم في نقاط الدخول والنظافة الوقائية. الخطر: انتقال ملوثات ميكروبية من الأفراد أو المحيط لعدم جاهزية وسائل الغسيل والتعقيم.",
+    docsRefs: "نموذج (123) جودة • تعليمات النظافة والتطهير • متطلبات PRP / NFSA.",
+    people: "مشرف الصالة، عاملو الإنتاج الداخلون للوردية، مهندسة QC (التحقق والتوثيق في نموذج 123).",
+    scenario: "عند المرور على محطة التعقيم قبل الصالة (نموذج 123 جودة)، لاحظتِ أن ستارة الهواء تعمل ولكن تركيز محلول التعقيم في الدواسات غير مقاس منذ الصباح ولا يوجد سائل معقم في أحد الصنابير.",
+    choices: [
+      { text: "السماح للعمال بالدخول فوراً وتأجيل تعبئة المعقم وقياس تركيز الدواسات إلى منتصف الوردية.", ok: false, reason: "دخول الأفراد دون جاهزية كاملة لمحطات غسيل وتعقيم الأيدي والدواسات يمثل ثغرة مباشرة في البرامج الأولية." },
+      { text: "إيقاف الدخول عبر النقطة غير المستوفاة، وتعبئة المعقم وقياس تركيز الدواسات وتوثيق القراءة في نموذج (123) قبل السماح بالعبور.", ok: true, reason: "صحيح: استيفاء وسيلة التعقيم وتوثيقها قبل العبور يضمن فاعلية حاجز النظافة الوقائي." },
+      { text: "الاكتفاء بتشغيل ستارة الهواء فقط باعتبارها بديلاً كافياً عن الصابون والمعقم والدواسات.", ok: false, reason: "ستارة الهواء لا تغني عن غسيل وتطهير الأيدي والدواسات بالتركيز المقرر." }
+    ]
+  },
+  {
+    title: "4. صالة التصنيع والتانكات — الهايجين والبريكس (60–62%)",
+    brief: "متابعة سلوكيات العاملين (نموذج 31) وقياس بريكس التانك قبل بدء التعبئة.",
+    stageHazard: "المرحلة: الطبخ وضبط التركيز (CCP 2). الخطر: تلوث فيزيائي/ميكروبي من السلوكيات أو عدم استقرار المنتج لعدم وصول البريكس للمدى 60–62%.",
+    docsRefs: "نموذج (31) إدارية • نموذج (2) جودة أمامي وخلفي • مواصفة R&D.",
+    people: "مشرف الإنتاج، مشغلو التانكات، مدير المنشأة (عند التصعيد)، مهندسة QC (الرقابة والرفض/الاعتماد).",
+    scenario: "في الصالة، عامل يرتدي ساعة يد ولا يغطي شعره بالكامل، وعند قياس بريكس الباتش في التانك وجدتِ القراءة 57.5% (أقل من 60–62%) بينما يصر مشرف الإنتاج على فتح التعبئة فوراً لتوفير الوقت.",
+    choices: [
+      { text: "إلزام العامل بإزالة الساعة وضبط غطاء الرأس وتطبيق الإجراء الإداري المناسب (نموذج 31)، ورفض بدء التعبئة على 57.5% Brix ورفع إبلاغ فوري لإدارة المنشأة عند الإصرار على مخالفة الحد.", ok: true, reason: "صحيح: تطبيق قواعد النظافة الشخصية (نموذج 31) ورفض تعبئة باتش بريكسها خارج 60–62% مع التصعيد الفوري عند التعنت يحمي سلامة المنتج وجودته." },
+      { text: "بدء التعبئة على 57.5% Brix ثم إضافة سكر جاف يدوياً داخل الجراكن بعد التعبئة.", ok: false, reason: "إضافة سكر جاف داخل العبوات المعبأة لا يحقق تجانس التركيز ولا يصحح انحراف الباتش في التانك." },
+      { text: "تجاهل ساعة اليد لأن العامل يرتدي جوانتي في يديه.", ok: false, reason: "الحلي والساعات من مصادر التلوث الفيزيائي والميكروبي وتُعد مخالفة صريحة للنظافة الشخصية." }
+    ]
+  },
+  {
+    title: "5. خط التعبئة وكاشف المعادن (CCP 3) — مكافحة الغش التجاري",
+    brief: "فحص 200 جركن (5 كجم)، سلامة الليبل والتاريخ، والتحقق من كاشف المعادن بـ Kits.",
+    stageHazard: "المرحلة: التعبئة الساخنة وكاشف المعادن (CCP 3). الخطر: شظايا معدنية غير مكتشفة، أو تضليل/غش تجاري بسبب ليبل مقلوب أو تاريخ غير واضح.",
+    docsRefs: "Form (109) Quality • نموذج (2) جودة أمامي وخلفي • اشتراطات بطاقة البيانات والتتبع.",
+    people: "مشغل خط التعبئة، فني كاشف المعادن/الصيانة، مهندسة QC (الفحص العشوائي ≥10% والاعتماد).",
+    scenario: "أثناء التعبئة الساخنة للـ 200 جركن، ظهر جركنان عليهما ليبل مقلوب و3 جراكن طباعة التاريخ عليها غير واضحة، كما حان موعد اختبار كاشف المعادن بأقلام Fe و Non-Fe و Stainless Steel.",
+    choices: [
+      { text: "استبعاد الجراكن ذات الليبل المقلوب أو التاريخ غير الواضح فوراً منعاً للغش التجاري، وإجراء اختبار كاشف المعادن بأقلام Fe / NF / SS وتوثيقه في Form 109.", ok: true, reason: "صحيح: استبعاد عيوب الليبل والطباعة يمنع التضليل والغش التجاري، واختبار الـ Kits يثبت كفاءة CCP 3." },
+      { text: "إرسال الجراكن للعميل كما هي مع كتابة ملاحظة شفهية للمندوب بأن التاريخ مكتوب في الفاتورة.", ok: false, reason: "بطاقة البيانات والتاريخ الواضح إلزامية على العبوة نفسها ولا تغني عنها الفاتورة أو الإفادة الشفهية." },
+      { text: "اختبار كاشف المعادن بقلم حديد (Fe) فقط والاكتفاء به عن باقي المعادن.", ok: false, reason: "اختبار Fe فقط لا يضمن كشف المعادن غير الحديدية (Non-Fe) أو الستانلس ستيل (Stainless Steel)." }
+    ]
+  },
+  {
+    title: "6. معمل الكيمياء — تحليل pH و T.S",
+    brief: "مراجعة نتائج التحليل الكيميائي للباتش قبل قرار الإفراج.",
+    stageHazard: "المرحلة: التحقق المعملي الكيميائي. الخطر: إفراج تشغيلة منحرفة في الحموضة أو المواد الصلبة الذائبة أو الاعتماد على قراءات غير دقيقة.",
+    docsRefs: "سجلات معمل الكيمياء • طرق القياس القياسية (AOAC) • حدود المواصفة المعتمدة.",
+    people: "كيميائي المعمل، رئيس فريق سلامة الغذاء، مهندسة QC (مطابقة النتائج بالحدود المرجعية).",
+    scenario: "سحبتِ عينة من الباتش لمعمل الكيمياء؛ جاءت نتيجة Total Soluble Solids = 61.2% و pH = 3.22 ضمن الحدود القياسية المرجعية.",
+    choices: [
+      { text: "اعتماد النتائج الكيميائية لثبوت وقوعها ضمن الحدود القياسية المحددة للباتش.", ok: true, reason: "صحيح: T.S = 61.2% و pH = 3.22 يقعان بالكامل ضمن النطاق المرجعي المعتمد." },
+      { text: "رفض الباتش رغم مطابقة pH و T.S لأن الرقم العشري للـ pH ليس 3.00 بالضبط.", ok: false, reason: "المرجع مدى قياسي وليس نقطة وحيدة جامدة، و3.22 يقع داخل المدى المقبول." },
+      { text: "تعديل نتيجة التحليل يدوياً دون إجراء قياس فعلي.", ok: false, reason: "تزوير أو تعديل نتائج التحليل مخالفة جسيمة تبطل مصداقية نظام الجودة." }
+    ]
+  },
+  {
+    title: "7. معمل التطبيقات — محاكاة الاستخدام وموقف الميكرو",
+    brief: "اختبار الأداء التطبيقي (نموذج 15) وتوضيح عدم احتجاز المربى لفحص ميكروبيولوجي روتيني.",
+    stageHazard: "المرحلة: التحقق من الأداء التطبيقي. الخطر: تعطيل غير مبرر للتداول أو إغفال الفهم الصحيح لطبيعة ثبات المربى المعبأة ساخنة.",
+    docsRefs: "نموذج (15) جودة معمل التطبيقات • م.ق.م ES 129 • خطة HACCP والتحقق (Validation).",
+    people: "أخصائي معمل التطبيقات، متدرب جودة، مهندسة QC (تقييم الأداء وتوضيح المرجع الفني).",
+    scenario: "اختبر معمل التطبيقات المربى في حشو مخبوزات بالفرن وكانت النتائج مطابقة من حيث القوام والثبات الحراري. سأل متدرب جديد: لماذا لم يتم حجز الباتش في معمل الميكرو لعدة أيام قبل التداول؟",
+    choices: [
+      { text: "توضيح أن المربى المعبأة ساخنة بدرجة حرارة مرتفعة مع تركيز عالٍ للمواد الصلبة الذائبة وحموضة منخفضة لا تستلزم انتظار فحص ميكروبي روتيني لكل باتش وفق المواصفة القياسية، بينما يُختبر الأداء في التطبيق (نموذج 15).", ok: true, reason: "صحيح: الجمع بين المعالجة الحرارية العالية أثناء التعبئة والتركيز العالي والحموضة يثبط النمو الميكروبي وفق المرجع القياسي." },
+      { text: "إبلاغ المتدرب أن معمل الميكرو غير موجود في المنشأة أصلاً.", ok: false, reason: "معمل الميكرو موجود في المنشأة لمنتجات أخرى، والسبب فني مرتبط بطبيعة المربى والمعالجة الحرارية." },
+      { text: "حجز الـ 200 جركن لمدة أسبوعين إجبارياً رغم مطابقة المواصفات الكيميائية والتطبيقية.", ok: false, reason: "الحجز غير المبرر يعطل التداول ويزيد تكاليف التخزين دون أساس فني للمنتج." }
+    ]
+  },
+  {
+    title: "8. غرفة الإفراج النهائي والشحن — تسليم العميل",
+    brief: "مراجعة اكتمال السجلات وفحص وسيلة النقل قبل الشحن.",
+    stageHazard: "المرحلة: الإفراج النهائي والنقل. الخطر: تلوث أو تلف العبوات أثناء النقل إذا كانت وسيلة النقل غير نظيفة أو السجلات غير مكتملة.",
+    docsRefs: "سجل الإفراج النهائي • قائمة فحص سيارة الشحن • سجلات التتبع واللوط.",
+    people: "مسؤول الحركة والشحن، رئيس فريق سلامة الغذاء، مهندسة QC (قرار الإفراج النهائي).",
+    scenario: "اكتملت كل الفحوصات والتوثيق للباتش (200 جركن × 5 كجم على باليتات بلاستيك HDPE). قبل تحميل السيارة، لاحظتِ وجود بقايا رطوبة وأتربة في أرضية صندوق النقل.",
+    choices: [
+      { text: "منع التحميل حتى تنظيف وتجفيف صندوق السيارة والتأكد من صلاحيته، ثم إصدار إفراج الشحن وتوثيق أرقام اللوطات.", ok: true, reason: "صحيح: سلامة ونظافة وسيلة النقل جزء لا يتجزأ من سلامة الغذاء حتى وصول المنتج للعميل." },
+      { text: "التحميل فوراً لأن الجراكن مغلقة وموضوعة على باليتات بلاستيك.", ok: false, reason: "وسيلة نقل غير نظيفة أو رطبة قد تسبب تلف العبوات أو تلوثاً خارجياً أثناء النقل." },
+      { text: "إصدار الإفراج قبل مراجعة سجلات كاشف المعادن والبريكس لتسريع الشحن.", ok: false, reason: "الإفراج النهائي مشروط باكتمال ومراجعة كافة السجلات الحرجة والوقائية." }
+    ]
+  }
+];
+
+let currentRoom = 0;
+let selectedChoice = null;
+let passedRooms = new Set();
+let score = 0;
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function updateHeaderStats() {
+  document.getElementById('statRooms').textContent = `${passedRooms.size} / ${roomsData.length}`;
+  document.getElementById('statScore').textContent = score;
+  const batchEl = document.getElementById('statBatch');
+  if (passedRooms.size === roomsData.length) {
+    batchEl.textContent = "مُفرج عنه (RELEASED)";
+    batchEl.style.color = "#34d399";
+  } else {
+    batchEl.textContent = "قيد التدقيق";
+    batchEl.style.color = "#f472b6";
+  }
+}
+
+function renderRoomSteps() {
+  const container = document.getElementById('roomSteps');
+  container.innerHTML = '';
+  roomsData.forEach((r, idx) => {
+    const canOpen = idx === 0 || passedRooms.has(idx - 1) || passedRooms.has(idx);
+    const chip = document.createElement('div');
+    chip.className = 'step-chip';
+    if (idx === currentRoom) chip.classList.add('current');
+    if (passedRooms.has(idx)) chip.classList.add('done');
+    if (!canOpen) chip.classList.add('locked');
+    chip.textContent = `${canOpen ? '' : '🔒 '}غرفة ${idx + 1}`;
+    chip.onclick = () => {
+      if (canOpen) {
+        currentRoom = idx;
+        selectedChoice = null;
+        renderRoom();
+      }
+    };
+    container.appendChild(chip);
+  });
+}
+
+function renderRoom() {
+  renderRoomSteps();
+  const r = roomsData[currentRoom];
+  document.getElementById('roomTitle').textContent = r.title;
+  document.getElementById('roomBrief').textContent = r.brief;
+  document.getElementById('roomStageHazard').textContent = r.stageHazard;
+  document.getElementById('roomDocsRefs').textContent = r.docsRefs;
+  document.getElementById('roomPeople').textContent = r.people;
+  document.getElementById('roomScenario').textContent = r.scenario;
+
+  const choicesDiv = document.getElementById('roomChoices');
+  choicesDiv.innerHTML = '';
+  r.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c.text;
+    btn.onclick = () => {
+      selectedChoice = i;
+      document.querySelectorAll('#roomChoices .choice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('verifyRoomBtn').disabled = false;
+    };
+    choicesDiv.appendChild(btn);
+  });
+
+  const fb = document.getElementById('roomFeedback');
+  fb.className = 'feedback-box';
+  fb.textContent = '';
+  document.getElementById('verifyRoomBtn').disabled = true;
+  document.getElementById('nextRoomBtn').disabled = !passedRooms.has(currentRoom);
+  updateHeaderStats();
+}
+
+function verifyRoomChoice() {
+  if (selectedChoice === null) return;
+  const r = roomsData[currentRoom];
+  const chosen = r.choices[selectedChoice];
+  const fb = document.getElementById('roomFeedback');
+
+  if (chosen.ok) {
+    fb.className = 'feedback-box ok';
+    fb.textContent = "اعتماد سليم: " + chosen.reason;
+    if (!passedRooms.has(currentRoom)) {
+      passedRooms.add(currentRoom);
+      score += 25;
+    }
+    document.getElementById('nextRoomBtn').disabled = false;
+    renderRoomSteps();
+    updateHeaderStats();
+  } else {
+    fb.className = 'feedback-box bad';
+    fb.textContent = "ملاحظة تدقيقية (الغرفة ما زالت مقفلة): " + chosen.reason;
+    document.getElementById('nextRoomBtn').disabled = true;
+  }
+}
+
+function goNextRoom() {
+  if (!passedRooms.has(currentRoom)) return;
+  if (currentRoom < roomsData.length - 1) {
+    currentRoom++;
+    selectedChoice = null;
+    renderRoom();
+  }
+}
+
+/* MAZE */
+const initialMaze = [
+  [0,1,0,0,0,1,0,2,0],
+  [0,1,0,1,0,1,0,1,0],
+  [0,0,0,1,0,0,0,1,0],
+  [1,1,0,1,8,1,0,0,0],
+  [3,0,0,0,0,1,1,1,0],
+  [1,1,0,1,0,0,0,8,0],
+  [0,0,0,1,1,1,0,1,4],
+  [0,1,8,0,0,0,0,1,0],
+  [0,0,0,1,1,0,0,0,9]
+];
+const keyLabels = {
+  2: "(1) أمر الشغل ومواصفة R&D",
+  3: "(2) تصريح التعقيم والهايجين",
+  4: "(3) بريكس 60–62% وKits المعادن",
+  5: "(4) اعتماد الكيمياء والتطبيقات"
+};
+let mazeMap, playerPos, nextKeyNeeded;
+
+function resetMaze() {
+  mazeMap = initialMaze.map(row => [...row]);
+  playerPos = { r: 0, c: 0 };
+  nextKeyNeeded = 2;
+  const fb = document.getElementById('mazeFeedback');
+  fb.className = 'feedback-box';
+  fb.textContent = '';
+  renderMaze();
+}
+
+function renderMaze() {
+  const statusEl = document.getElementById('mazeStatus');
+  statusEl.textContent = nextKeyNeeded <= 5
+    ? "الخطوة المطلوبة الآن: " + keyLabels[nextKeyNeeded]
+    : "الآن توجهي نحو 🍓 جركن مربى الفراولة 5 كجم لإتمام التتبع!";
+
+  const grid = document.getElementById('mazeGrid');
+  grid.innerHTML = '';
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      const val = mazeMap[r][c];
+      if (val === 1) { cell.classList.add('wall'); cell.textContent = '■'; }
+      else if (val >= 2 && val <= 5) { cell.classList.add('item'); cell.textContent = 'K' + (val - 1); }
+      else if (val === 8) { cell.classList.add('hazard'); cell.textContent = '⚠️'; }
+      else if (val === 9) { cell.classList.add('goal'); cell.textContent = '🍓'; }
+
+      if (playerPos.r === r && playerPos.c === c) {
+        cell.classList.add('player');
+        cell.textContent = 'A';
+      }
+      grid.appendChild(cell);
+    }
+  }
+}
+
+function movePlayer(dr, dc) {
+  const nr = playerPos.r + dr;
+  const nc = playerPos.c + dc;
+  if (nr < 0 || nr >= 9 || nc < 0 || nc >= 9) return;
+  const target = mazeMap[nr][nc];
+  const fb = document.getElementById('mazeFeedback');
+
+  if (target === 1) return;
+
+  if (target === 8) {
+    fb.className = 'feedback-box bad';
+    fb.textContent = "مخالفة سلامة غذاء (باليت خشب / ليبل مقلوب / بريكس منحرف)! تم إرجاع Amany لنقطة البداية.";
+    playerPos = { r: 0, c: 0 };
+    renderMaze();
+    return;
+  }
+
+  if (target >= 2 && target <= 5) {
+    if (target === nextKeyNeeded) {
+      mazeMap[nr][nc] = 0;
+      nextKeyNeeded++;
+      score += 15;
+      updateHeaderStats();
+      fb.className = 'feedback-box ok';
+      fb.textContent = "تم استلام الوثيقة الصحيحة بالترتيب: " + keyLabels[target];
+    } else {
+      fb.className = 'feedback-box bad';
+      fb.textContent = "ترتيب غير صحيح! يجب استلام الوثائق بالترتيب التسلسلي للعملية.";
+      renderMaze();
+      return;
+    }
+  }
+
+  playerPos = { r: nr, c: nc };
+  if (target === 9) {
+    if (nextKeyNeeded > 5) {
+      score += 40;
+      updateHeaderStats();
+      fb.className = 'feedback-box ok';
+      fb.textContent = "ممتاز! وصلتِ لجركن مربى الفراولة 5 كجم بعد استكمال كل وثائق التتبع والتحقق بالترتيب.";
+    } else {
+      fb.className = 'feedback-box bad';
+      fb.textContent = "لا يمكن الإفراج عن الجركن قبل استكمال جميع وثائق التتبع الأربعة بالترتيب!";
+    }
+  }
+  renderMaze();
+}
+
+/* HARD PUZZLE */
+const puzzleItems = [
+  { id: "p1", label: "استلام الخامات ومواد التعبئة وفحص الباليتات البلاستيك HDPE", correctOrder: "1", correctType: "PRP" },
+  { id: "p2", label: "فرز وتجهيز ثمار الفراولة وضبط الكلور (< 250 ppm) والمياه", correctOrder: "2", correctType: "OPRP" },
+  { id: "p3", label: "إضافة المواد الكيميائية وفق القرار الوزاري 204/2015 وملحق 756/2015", correctOrder: "3", correctType: "CCP" },
+  { id: "p4", label: "الطبخ وضبط التركيز (Brix 60–62%) وفق مواصفة R&D", correctOrder: "4", correctType: "CCP" },
+  { id: "p5", label: "التعبئة الساخنة (80–85°C) في 200 جركن × 5 كجم واستبعاد عيوب الليبل", correctOrder: "5", correctType: "OPRP" },
+  { id: "p6", label: "المرور على كاشف المعادن واختبار Kits (Fe / Non-Fe / Stainless Steel)", correctOrder: "6", correctType: "CCP" },
+  { id: "p7", label: "تأكيد معمل الكيمياء والتطبيقات والإفراج والشحن على باليتات بلاستيك", correctOrder: "7", correctType: "PRP" },
+  { id: "f1", label: "[فخ] رص الـ 200 جركن على باليتات خشب متهالكة لتقليل التكلفة", correctOrder: "TRAP", correctType: "TRAP" },
+  { id: "f2", label: "[فخ] حجز المربى المعبأة ساخنة أسبوعين لفحص ميكروبيولوجي روتيني قبل البيع", correctOrder: "TRAP", correctType: "TRAP" },
+  { id: "f3", label: "[فخ] قبول بريكس 55% في التانك لتسريع وردية الإنتاج", correctOrder: "TRAP", correctType: "TRAP" }
+];
+
+function renderPuzzle() {
+  const list = document.getElementById('puzzleList');
+  list.innerHTML = '';
+  puzzleItems.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'puzzle-item';
+    row.innerHTML = `
+      <div style="flex:1; min-width:220px;">${item.label}</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <select id="ord_${item.id}">
+          <option value="">-- الترتيب --</option>
+          <option value="1">الخطوة 1</option>
+          <option value="2">الخطوة 2</option>
+          <option value="3">الخطوة 3</option>
+          <option value="4">الخطوة 4</option>
+          <option value="5">الخطوة 5</option>
+          <option value="6">الخطوة 6</option>
+          <option value="7">الخطوة 7</option>
+          <option value="TRAP">استبعاد (فخ/مخالف)</option>
+        </select>
+        <select id="typ_${item.id}">
+          <option value="">-- التصنيف --</option>
+          <option value="PRP">PRP</option>
+          <option value="OPRP">OPRP</option>
+          <option value="CCP">CCP</option>
+          <option value="TRAP">مرفوض/فخ</option>
+        </select>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function checkPuzzle() {
+  let correctCount = 0;
+  puzzleItems.forEach(item => {
+    const o = document.getElementById('ord_' + item.id).value;
+    const t = document.getElementById('typ_' + item.id).value;
+    if (o === item.correctOrder && t === item.correctType) correctCount++;
+  });
+  const fb = document.getElementById('puzzleFeedback');
+  if (correctCount === puzzleItems.length) {
+    score += 50;
+    updateHeaderStats();
+    fb.className = 'feedback-box ok';
+    fb.textContent = `ممتاز! أجبتِ على جميع البطاقات (${correctCount} / ${puzzleItems.length}) بدقة هندسية كاملة.`;
+  } else {
+    fb.className = 'feedback-box bad';
+    fb.textContent = `تمت مطابقة ${correctCount} من ${puzzleItems.length} بطاقة فقط. راجعي التسلسل من 1 إلى 7، واستبعدي البطاقات المخالفة للمواصفة وحددي PRP / OPRP / CCP بدقة.`;
+  }
+}
+
+/* QUARTERLY GMP AUDIT */
+const gmpItems = [
+  { area: "البنية التحتية، الأرضيات، الصرف، والإضاءة المحمية", ref: "NFSA / BRCGS" },
+  { area: "النظافة الشخصية والالتزام بالزي ومنع الحلي (نموذج 31)", ref: "GMP / Codex" },
+  { area: "وحدات التعقيم، ستائر الهواء، وتركيز الدواسات (نموذج 123)", ref: "PRPs / NFSA" },
+  { area: "منع الباليتات الخشبية، باليتات بلاستيك HDPE، وتطبيق FIFO/FEFO", ref: "BRCGS / Traceability" },
+  { area: "معايرة الموازين والرفراكتوميتر واختبار كاشف المعادن Kits", ref: "CCP 3 / ISO 17025" },
+  { area: "توثيق نموذج (2) جودة وسجلات التتبع والـ CAPA", ref: "HACCP / BRCGS" }
+];
+
+function renderGmpTable() {
+  const tbody = document.getElementById('gmpBody');
+  tbody.innerHTML = '';
+  gmpItems.forEach((g, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td>${g.area}</td>
+      <td>${g.ref}</td>
+      <td>
+        <select id="gmp_val_${i}">
+          <option value="2">2 (مطابق)</option>
+          <option value="1">1 (انحراف جزئي)</option>
+          <option value="0">0 (غير مطابق)</option>
+        </select>
+      </td>
+      <td><input placeholder="ملاحظة / إجراء تصحيحي..." style="width:100%;" /></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function calcGmpAudit() {
+  let sum = 0;
+  const max = gmpItems.length * 2;
+  for (let i = 0; i < gmpItems.length; i++) {
+    sum += Number(document.getElementById('gmp_val_' + i).value);
+  }
+  const pct = Math.round((sum / max) * 100);
+  let grade = pct >= 90 ? "درجة A (مستوى متميز)" : pct >= 75 ? "درجة B (مقبول مع متابعة CAPA)" : "درجة C (يتطلب إجراءات تصحيحية عاجلة)";
+  document.getElementById('gmpSummary').textContent = `نسبة الامتثال: ${pct}% (${sum}/${max}) — ${grade}`;
+}
+
+/* RCA / FISHBONE / CAPA HARD QUIZ */
+const rcaQuestions = [
+  {
+    scenario: "سؤال 1 (RCA vs Symptom): تكرر ظهور بريكس 57.8% في نهاية الطبخ لثلاث ورديات متتالية. عند الفحص تبين أن قراءة الرفراكتوميتر اليدوي كانت تنحرف بمقدار -2.5 Brix لأن معايرته بالماء المقطر لم تُسجل منذ أسبوعين ولم يكن هناك تحقق قبل الاستخدام. ما هو السبب الجذري (Root Cause) الأدق؟",
+    choices: [
+      { text: "وجود قراءة 57.8% على شاشة الرفراكتوميتر أثناء الوردية الثالثة.", ok: false, reason: "57.8% هو عرض الانحراف/النتيجة الظاهرة وليس السبب الجذري الذي أدى لحدوثه وتكراره." },
+      { text: "غياب ضابط التحقق والمعايرة الموثقة لأداة القياس قبل التشغيل وتطبيق إجراءات ضبط الأجهزة المرجعية.", ok: true, reason: "صحيح: السبب الجذري يكمن في خلل منظومة ضبط ومعايرة أداة القياس قبل الاستخدام وليس في رقم القراءة الظاهر." },
+      { text: "استبدال المشغل في الوردية الثالثة دون مراجعة أداة القياس أو إجراء التحقق.", ok: false, reason: "تغيير الفرد دون معالجة خلل القياس/التحقق لا يمنع تكرار الانحراف." }
+    ]
+  },
+  {
+    scenario: "سؤال 2 (Fishbone Classification): في مخطط عظمة السمكة (Fishbone) لتحليل سبب عدم ثبات حرارة التعبئة عند 77°C بدلاً من 80–85°C، أين يُصنف انخفاض ضغط البخار في خط التغذية الرئيسي نتيجة عطل منظم الضغط؟",
+    choices: [
+      { text: "ضمن فرع الأفراد (Man / People) لأن المشغل لم يرفع صوته عند مراقبة الخط.", ok: false, reason: "عطل منظم الضغط وانخفاض ضغط البخار يرتبطان بالمعدات/النظام الفني وليس بالمهارة الشخصية للعامل." },
+      { text: "ضمن فرع الماكينات والمعدات (Machine) أو القياس/التحكم الهندسي المرتبط بالمعدة.", ok: true, reason: "صحيح: أعطال منظمات الضغط والمعدات الحرارية تُصنف تحت الماكينات/المعدات (Machine)." },
+      { text: "ضمن فرع المواد الخام (Material) لأن الفراولة طازجة.", ok: false, reason: "خامة الفراولة لا تحدد ضغط البخار في منظم خط التسخين." }
+    ]
+  },
+  {
+    scenario: "سؤال 3 (Corrective vs Preventive Action): رصد فريق الجودة في مراجعة اتجاهات 6 أشهر أن بعض الليبلات الورقية في مخزن المستلزمات بدأت تلتف أطرافها عند ارتفاع رطوبة المخزن عن 75%، رغم عدم دخول أي ليبل ملتف لخط التعبئة حتى الآن. أي مسار CAPA يُعد الأدق؟",
+    choices: [
+      { text: "إجراء وقائي (Preventive Action) بضبط بيئة تخزين المستلزمات وتغليفها العازل للرطوبة ومتابعة الرطوبة قبل حدوث عدم مطابقة على الخط.", ok: true, reason: "صحيح: طالما لم يحدث عدم مطابقة فعلية على المنتج بعد وتم رصد مؤشر خطر مبكر، فالمسار الأساسي هو إجراء وقائي (Preventive) لمنع المشكلة." },
+      { text: "عدم اتخاذ أي إجراء لأن المشكلة لم تصل لخط التعبئة بعد ولن يُسأل عنها أحد.", ok: false, reason: "تجاهل مؤشرات الخطر الواضحة يتعارض مع التفكير المبني على المخاطر (Risk-Based Thinking)." },
+      { text: "اعتبار الأمر شكوى عميل خارجية وإغلاق الملف دون أي تعديل على ظروف التخزين.", ok: false, reason: "لا توجد شكوى عميل هنا، وترك ظروف التخزين دون ضبط يُبقي خطر التلف قائماً." }
+    ]
+  }
+];
+
+let rcaIdx = 0;
+let rcaSelected = null;
+
+function renderRcaQuestion() {
+  const q = rcaQuestions[rcaIdx];
+  document.getElementById('rcaQuizScenario').textContent = q.scenario;
+  const box = document.getElementById('rcaQuizChoices');
+  box.innerHTML = '';
+  rcaSelected = null;
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c.text;
+    btn.onclick = () => {
+      rcaSelected = i;
+      box.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    };
+    box.appendChild(btn);
+  });
+  const fb = document.getElementById('rcaQuizFeedback');
+  fb.className = 'feedback-box';
+  fb.textContent = '';
+}
+
+function verifyRcaQuiz() {
+  if (rcaSelected === null) return;
+  const chosen = rcaQuestions[rcaIdx].choices[rcaSelected];
+  const fb = document.getElementById('rcaQuizFeedback');
+  if (chosen.ok) {
+    fb.className = 'feedback-box ok';
+    fb.textContent = "إجابة دقيقة: " + chosen.reason;
+    score += 20;
+    updateHeaderStats();
+  } else {
+    fb.className = 'feedback-box bad';
+    fb.textContent = "مراجعة مطلوبة: " + chosen.reason;
+  }
+}
+
+function nextRcaQuestion() {
+  rcaIdx = (rcaIdx + 1) % rcaQuestions.length;
+  renderRcaQuestion();
+}
+
+renderRoom();
+resetMaze();
+renderPuzzle();
+renderGmpTable();
+calcGmpAudit();
+renderRcaQuestion();
+</script>
+</body>
+</html>
